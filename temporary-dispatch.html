@@ -29,15 +29,21 @@ td textarea{display:block;min-height:36px;resize:vertical}
 .signatures{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px}
 .signatures div{border:1px solid #b7c8c6;min-height:58px;padding:6px}
 @media(max-width:620px){header{flex-direction:column;gap:8px}.grid{grid-template-columns:1fr}main{margin:8px;padding:12px}}
-@page{size:A4;margin:12mm}
+@page{size:9.5in 5.5in;margin:6mm 14mm}
 @media print{
- body{background:white;color:black;font-size:11pt}
+ body{background:white;color:black;font-size:9pt}
  main{margin:0;padding:0;border:0;max-width:none}
  .no-print,input,textarea{display:none!important}
  .print-value{display:block;min-height:1.5em;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
  label .print-value{flex:1;border-bottom:1px solid #aaa}
- header{display:flex;flex-direction:row}
- .grid{grid-template-columns:1fr 1fr}
+ header{display:flex;flex-direction:row;gap:12px;padding-bottom:5px;break-inside:avoid}
+ .brand img{max-height:28px}
+ h1{font-size:15pt;margin-bottom:0}
+ h2{font-size:10pt;margin:7px 0 3px}
+ .grid{grid-template-columns:1fr 1fr;gap:2px 14px;margin:6px 0;break-inside:avoid}
+ th,td{padding:3px 4px}
+ .signatures{margin-top:6px}
+ .signatures div{min-height:25px;padding:3px 4px}
  .table-wrap{overflow:visible}
  table{min-width:0}
  tr,.signatures{break-inside:avoid}
@@ -46,7 +52,7 @@ td textarea{display:block;min-height:36px;resize:vertical}
 <nav class="toolbar no-print">
 <a href="index.html">← 返回首頁</a>
 <label>單據類型 <select id="type"><option value="shipping">出貨單</option><option value="outsourcing">託工單</option></select></label>
-<button id="add">新增明細</button><button id="print">列印／另存 PDF</button>
+<button id="add">新增明細</button><button id="print">列印中一刀／另存 PDF</button>
 </nav>
 <main>
 <header>
