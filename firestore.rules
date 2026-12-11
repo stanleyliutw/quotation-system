@@ -22,6 +22,15 @@ service cloud.firestore {
       allow read, write: if signedIn();
     }
 
+    function verifiedEmail(email) {
+      return signedIn() && request.auth.token.email_verified == true && request.auth.token.email == email;
+    }
+
+    match /business_cards/{cardId} {
+      allow read: if verifiedEmail('stanleyliu@windner.com') || verifiedEmail('miguel.tang@windner.com');
+      allow create, update: if verifiedEmail('stanleyliu@windner.com');
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
