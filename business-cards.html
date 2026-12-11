@@ -1,33 +1,68 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>名片管理</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#153438;font:16px/1.5 system-ui}main{max-width:960px;margin:auto;padding:24px 20px 80px}section{margin-top:20px;padding:20px;background:white;border:1px solid #c9d9d8;border-radius:12px}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}input,button{font:inherit;padding:8px;border:1px solid #9ebbb8;border-radius:6px}input{width:100%}button{background:#09665b;color:white}article{padding:12px 0;border-top:1px solid #c9d9d8;overflow-wrap:anywhere}article p{margin:4px 0}a{color:#09665b}</style>
+<style>*{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#153438;font:16px/1.5 system-ui}main{max-width:960px;margin:auto;padding:24px 20px 80px}section{margin-top:20px;padding:20px;background:white;border:1px solid #c9d9d8;border-radius:12px}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}input,button{font:inherit;padding:8px;border:1px solid #9ebbb8;border-radius:6px}input{width:100%}button{background:#09665b;color:white}article{padding:12px 0;border-top:1px solid #c9d9d8;overflow-wrap:anywhere}article p{margin:4px 0}a{color:#09665b}
+main{max-width:1180px}.directory{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:24px;align-items:start}.directory aside{min-width:0}.company{border-top:1px solid #d9e6e5}.company summary{cursor:pointer;padding:10px 4px;font-weight:650;overflow-wrap:anywhere}.people{border-left:2px solid #d4e6e2;margin:0 0 10px 10px;padding-left:9px}.person{display:block;width:100%;text-align:left;background:transparent;color:#153438;border:0;cursor:pointer;overflow-wrap:anywhere;transition:background .18s,color .18s}.person:hover,.person[aria-current=true]{background:#d7ebe6;color:#07594d}.contact-card{border:1px solid #c9d9d8;border-radius:14px;padding:22px;border-top:5px solid #09665b;box-shadow:0 8px 20px #15343813}.contact-card h2{margin:0;overflow-wrap:anywhere}.contact-card dl{margin:16px 0}.contact-card dt{font-size:.86rem;color:#456463}.contact-card dd{margin:0 0 10px;overflow-wrap:anywhere}.contact-card,.company[open] .people{animation:reveal .22s ease-out}@keyframes reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:650px){.directory{grid-template-columns:1fr;gap:12px}.contact-card{padding:16px}#results{max-height:40vh;overflow:auto}}@media(prefers-reduced-motion:reduce){.contact-card,.company[open] .people{animation:none}.person{transition:none}}
+</style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script><script src="firebase-auth.js"></script></head><body>
 <main><a href="index.html">返回工作表單及流程參考系統</a><h1>名片管理</h1>
 <p id="status" role="status">正在確認登入及資料庫權限…</p>
 <section id="editor" hidden><h2>名片建檔</h2><form><label>姓名<input name="name" maxlength="240" required></label><label>公司<input name="company" maxlength="240" ></label><label>職稱<input name="title" maxlength="240" ></label><label>Email<input name="email" maxlength="240" ></label><label>電話<input name="phone" maxlength="240" ></label><div><button>儲存名片</button> <button type="reset">清空</button></div></form></section>
-<section id="lookup" hidden><label>搜尋姓名、公司、職稱、Email 或電話<input id="search" type="search"></label><p id="count"></p><div id="results"></div></section>
+<section id="lookup" hidden><div class="directory"><aside aria-label="依公司瀏覽名片"><label>搜尋姓名、公司、職稱、Email 或電話<input id="search" type="search"></label><p id="count" role="status"></p><div id="results"></div></aside><div id="detail" aria-live="polite"></div></div></section>
 </main><script>
 const fields=["name","company","title","email","phone"];
 const form=document.querySelector('form'), editor=document.getElementById('editor'), lookup=document.getElementById('lookup');
 const statusLine=document.getElementById('status'), search=document.getElementById('search'), results=document.getElementById('results');
 let rows=[], selected='';
 function normalize(value){return value.trim().normalize('NFKC').toLowerCase()}
+const detail=document.getElementById('detail');
+const expandedCompanies=new Set();
+let activeCard='';
+function showCard(row){
+ activeCard=row?.id||'';
+ for(const button of results.querySelectorAll('.person')) button.setAttribute('aria-current',String(button.dataset.id===activeCard));
+ if(!row){detail.textContent='選擇公司下的人名，即可查看名片。';return}
+ const card=document.createElement('article');card.className='contact-card';
+ const name=document.createElement('h2');name.textContent=row.name;card.append(name);
+ const list=document.createElement('dl');
+ for(const [key,label] of Object.entries({company:'公司',title:'職稱',email:'Email',phone:'電話'})){
+  if(!row[key])continue;
+  const term=document.createElement('dt'), value=document.createElement('dd');
+  term.textContent=label;value.textContent=row[key];list.append(term,value);
+ }
+ card.append(list);
+ if(!editor.hidden){
+  const edit=document.createElement('button');edit.type='button';edit.textContent='編輯';
+  edit.onclick=()=>{selected=row.id;for(const key of fields)form.elements.namedItem(key).value=row[key]||'';form.scrollIntoView();form.elements.namedItem('name').focus()};
+  card.append(edit);
+ }
+ detail.replaceChildren(card);
+}
 function render(){
  const term=normalize(search.value);
  const matches=rows.filter(row=>fields.some(key=>normalize(row[key]||'').includes(term)));
+ const groups=new Map();
  document.getElementById('count').textContent='共 '+matches.length+' 筆';
- results.replaceChildren(...matches.map(row=>{
-  const card=document.createElement('article');
-  for(const key of fields){
-   if(!row[key])continue;
-   const line=document.createElement(key==='name'?'strong':'p');line.textContent=row[key];card.append(line);
+ for(const row of matches){
+  const company=(row.company||'').trim();
+  if(!groups.has(company))groups.set(company,[]);
+  groups.get(company).push(row);
+ }
+ const sorted=[...groups].sort(([a],[b])=>a&&b?a.localeCompare(b,'zh-Hant'):Number(!a)-Number(!b));
+ results.replaceChildren(...sorted.map(([company,people])=>{
+  const group=document.createElement('details');group.className='company';
+  group.open=Boolean(term)||expandedCompanies.has(company)||people.some(row=>row.id===activeCard);
+  group.ontoggle=()=>{if(term)return;if(group.open)expandedCompanies.add(company);else expandedCompanies.delete(company)};
+  const heading=document.createElement('summary');heading.textContent=(company||'未填公司')+'（'+people.length+'）';
+  const list=document.createElement('div');list.className='people';
+  for(const row of people){
+   const button=document.createElement('button');button.type='button';button.className='person';
+   button.dataset.id=row.id;button.textContent=row.name;
+   button.onclick=()=>{showCard(row);if(matchMedia('(max-width: 650px)').matches)detail.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
+   list.append(button);
   }
-  if(!editor.hidden){
-   const edit=document.createElement('button');edit.type='button';edit.textContent='編輯';
-   edit.onclick=()=>{selected=row.id;for(const key of fields)form.elements.namedItem(key).value=row[key]||'';form.scrollIntoView();form.elements.namedItem('name').focus()};
-   card.append(edit);
-  }
-  return card;
+  group.append(heading,list);return group;
  }));
+ showCard(matches.find(row=>row.id===activeCard));
+ if(!matches.length)detail.textContent='沒有符合的名片。';
 }
 search.oninput=render;
 firebaseAuthReady.then(async user=>{
