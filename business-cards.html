@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>名片管理</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#153438;font:16px/1.5 system-ui}main{max-width:960px;margin:auto;padding:24px 20px 80px}section{margin-top:20px;padding:20px;background:white;border:1px solid #c9d9d8;border-radius:12px}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}input,button{font:inherit;padding:8px;border:1px solid #9ebbb8;border-radius:6px}input{width:100%}button{background:#09665b;color:white}article{padding:12px 0;border-top:1px solid #c9d9d8;overflow-wrap:anywhere}article p{margin:4px 0}a{color:#09665b}</style>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script><script src="firebase-auth.js"></script></head><body>
+<main><a href="index.html">返回工作表單及流程參考系統</a><h1>名片管理</h1>
+<p id="status" role="status">正在確認登入及資料庫權限…</p>
+<section id="editor" hidden><h2>名片建檔</h2><form><label>姓名<input name="name" maxlength="240" required></label><label>公司<input name="company" maxlength="240" ></label><label>職稱<input name="title" maxlength="240" ></label><label>Email<input name="email" maxlength="240" ></label><label>電話<input name="phone" maxlength="240" ></label><div><button>儲存名片</button> <button type="reset">清空</button></div></form></section>
+<section id="lookup" hidden><label>搜尋姓名、公司、職稱、Email 或電話<input id="search" type="search"></label><p id="count"></p><div id="results"></div></section>
+</main><script>
+const fields=["name","company","title","email","phone"];
+const form=document.querySelector('form'), editor=document.getElementById('editor'), lookup=document.getElementById('lookup');
+const statusLine=document.getElementById('status'), search=document.getElementById('search'), results=document.getElementById('results');
+let rows=[], selected='';
+function normalize(value){return value.trim().normalize('NFKC').toLowerCase()}
+function render(){
+ const term=normalize(search.value);
+ const matches=rows.filter(row=>fields.some(key=>normalize(row[key]||'').includes(term)));
+ document.getElementById('count').textContent='共 '+matches.length+' 筆';
+ results.replaceChildren(...matches.map(row=>{
+  const card=document.createElement('article');
+  for(const key of fields){
+   if(!row[key])continue;
+   const line=document.createElement(key==='name'?'strong':'p');line.textContent=row[key];card.append(line);
+  }
+  if(!editor.hidden){
+   const edit=document.createElement('button');edit.type='button';edit.textContent='編輯';
+   edit.onclick=()=>{selected=row.id;for(const key of fields)form.elements.namedItem(key).value=row[key]||'';form.scrollIntoView();form.elements.namedItem('name').focus()};
+   card.append(edit);
+  }
+  return card;
+ }));
+}
+search.oninput=render;
+firebaseAuthReady.then(async user=>{
+ const owner=user?.emailVerified && user.email==='stanleyliu@windner.com';
+ if(!owner && !(user?.emailVerified && user.email==='miguel.tang@windner.com')){statusLine.textContent='此帳號未獲授權，或 Email 尚未驗證。';return}
+ const db=firebase.firestore(), collection=db.collection('business_cards');
+ async function refresh(){
+  rows=(await collection.get({source:'server'})).docs.map(doc=>({...doc.data(),id:doc.id}));
+  rows.sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));
+  lookup.hidden=false;editor.hidden=!owner;render();
+ }
+ await refresh(); statusLine.textContent=owner?'管理者':'唯讀查詢';
+ if(!owner)return;
+ form.onreset=()=>{selected=''};
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const submit=form.querySelector('button');submit.disabled=true;
+  try{
+   const values=Object.fromEntries(fields.map(key=>[key,form.elements.namedItem(key).value.trim()]));
+   if(!values.name)throw Error('請填寫姓名。');
+   const normalized=JSON.stringify([values.name,values.email||values.company||values.phone].map(normalize));
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(normalized));
+   const id=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+   const ref=collection.doc(selected||id);
+   if(selected && rows.some(row=>row.id!==selected && row.dedupe===id))throw Error('已有相同名片。');
+   await db.runTransaction(async transaction=>{
+    const current=await transaction.get(ref);
+    if(!selected && current.exists)throw Error('已有相同名片。');
+    if(selected && !current.exists)throw Error('找不到原有名片。');
+    transaction.set(ref,{...values,dedupe:id,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   });
+   form.reset();statusLine.textContent='名片已儲存。';await refresh();
+  }catch(error){statusLine.textContent=error.message}
+  finally{submit.disabled=false}
+ };
+}).catch(error=>{statusLine.textContent=error.code==='permission-denied'?'名片資料庫尚未開通，或此帳號未獲授權。':'無法載入名片資料庫。';});
+</script></body></html>
