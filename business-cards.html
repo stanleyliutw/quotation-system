@@ -31,8 +31,27 @@ function render(){
 }
 search.oninput=render;
 firebaseAuthReady.then(async user=>{
- const owner=user?.emailVerified && user.email==='stanleyliu@windner.com';
- if(!owner && !(user?.emailVerified && user.email==='miguel.tang@windner.com')){statusLine.textContent='此帳號未獲授權，或 Email 尚未驗證。';return}
+ const owner=user?.email==='stanleyliu@windner.com';
+ if(!owner && user?.email!=='miguel.tang@windner.com'){statusLine.textContent='此帳號未獲授權。';return}
+ await user.reload();
+ if(!user.emailVerified){
+  statusLine.textContent='公司 Email 尚未驗證。請寄送驗證信，完成驗證後再重新整理。';
+  const send=document.createElement('button');
+  send.type='button';send.textContent='寄送驗證信';
+  statusLine.after(send);
+  send.onclick=async()=>{
+   send.disabled=true;
+   try{
+    await user.sendEmailVerification();
+    statusLine.textContent='驗證信已寄到 '+user.email+'。點信中的連結後，再重新整理此頁。';
+   }catch(error){
+    statusLine.textContent=error.code==='auth/too-many-requests'?'寄送次數過多，請稍後再試。':'驗證信寄送失敗，請稍後再試。';
+    send.disabled=false;
+   }
+  };
+  return;
+ }
+ await user.getIdToken(true);
  const db=firebase.firestore(), collection=db.collection('business_cards');
  async function refresh(){
   rows=(await collection.get({source:'server'})).docs.map(doc=>({...doc.data(),id:doc.id}));
