@@ -1,6 +1,10 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>名片管理</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#153438;font:16px/1.5 system-ui}main{max-width:960px;margin:auto;padding:24px 20px 80px}section{margin-top:20px;padding:20px;background:white;border:1px solid #c9d9d8;border-radius:12px}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}input,button{font:inherit;padding:8px;border:1px solid #9ebbb8;border-radius:6px}input{width:100%}button{background:#09665b;color:white}article{padding:12px 0;border-top:1px solid #c9d9d8;overflow-wrap:anywhere}article p{margin:4px 0}a{color:#09665b}
 main{max-width:1180px}.directory{display:grid;grid-template-columns:minmax(220px,310px) minmax(0,1fr);gap:24px;align-items:start}.directory aside{min-width:0}.company{border-top:1px solid #d9e6e5}.company summary{cursor:pointer;padding:10px 4px;font-weight:650;overflow-wrap:anywhere}.people{border-left:2px solid #d4e6e2;margin:0 0 10px 10px;padding-left:9px}.person{display:block;width:100%;text-align:left;background:transparent;color:#153438;border:0;cursor:pointer;overflow-wrap:anywhere;transition:background .18s,color .18s}.person:hover,.person[aria-current=true]{background:#d7ebe6;color:#07594d}.contact-card{border:1px solid #c9d9d8;border-radius:14px;padding:22px;border-top:5px solid #09665b;box-shadow:0 8px 20px #15343813}.contact-card h2{margin:0;overflow-wrap:anywhere}.contact-card dl{margin:16px 0}.contact-card dt{font-size:.86rem;color:#456463}.contact-card dd{margin:0 0 10px;overflow-wrap:anywhere}.contact-card,.company[open] .people{animation:reveal .22s ease-out}@keyframes reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:650px){.directory{grid-template-columns:1fr;gap:12px}.contact-card{padding:16px}#results{max-height:40vh;overflow:auto}}@media(prefers-reduced-motion:reduce){.contact-card,.company[open] .people{animation:none}.person{transition:none}}
+
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.share-status{margin:8px 0 0;color:#456463}
+.share-fallback{width:100%;margin-top:8px;font:inherit}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script><script src="firebase-auth.js"></script></head><body>
 <main><a href="index.html">返回工作表單及流程參考系統</a><h1>名片管理</h1>
@@ -16,6 +20,35 @@ function normalize(value){return value.trim().normalize('NFKC').toLowerCase()}
 const detail=document.getElementById('detail');
 const expandedCompanies=new Set();
 let activeCard='';
+function addShareActions(card,row){
+ const text=[row.name,row.company,row.title,row.email&&'Email：'+row.email,row.phone&&'電話：'+row.phone].filter(Boolean).join('\n');
+ const actions=document.createElement('div');actions.className='card-actions';
+ const status=document.createElement('p');status.className='share-status';status.setAttribute('role','status');
+ const copy=document.createElement('button');copy.type='button';copy.textContent='複製聯絡資訊';
+ copy.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(text);
+   status.textContent='已複製，可貼到其他 App。';
+  }catch{
+   let field=card.querySelector('.share-fallback');
+   if(!field){
+    field=document.createElement('textarea');field.className='share-fallback';field.readOnly=true;
+    field.setAttribute('aria-label','可複製的聯絡資訊');field.rows=5;field.value=text;card.append(field);
+   }
+   field.focus();field.select();status.textContent='聯絡資訊已選取，請手動複製。';
+  }
+ };
+ if(typeof navigator.share==='function'){
+  const share=document.createElement('button');share.type='button';share.textContent='分享名片';
+  share.onclick=async()=>{
+   status.textContent='';
+   try{await navigator.share({text});}
+   catch(error){if(error.name!=='AbortError')status.textContent='無法開啟分享，請使用「複製聯絡資訊」。';}
+  };
+  actions.append(share);
+ }
+ actions.append(copy);card.append(actions,status);
+}
 function showCard(row){
  activeCard=row?.id||'';
  for(const button of results.querySelectorAll('.person')) button.setAttribute('aria-current',String(button.dataset.id===activeCard));
@@ -34,6 +67,7 @@ function showCard(row){
   edit.onclick=()=>{selected=row.id;for(const key of fields)form.elements.namedItem(key).value=row[key]||'';form.scrollIntoView();form.elements.namedItem('name').focus()};
   card.append(edit);
  }
+ addShareActions(card,row);
  detail.replaceChildren(card);
 }
 function render(){
