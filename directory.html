@@ -22,53 +22,81 @@ tbody tr:nth-child(even){background:#f7faf9}
 @media(max-width:600px){main{width:calc(100% - 24px);margin:12px auto;padding:16px}h1{margin-bottom:20px;font-size:26px}th,td{padding:10px 12px}}
 </style>
 <main><a href="index.html">← 返回首頁</a><h1>內部分機查詢</h1>
-<label for="query">中文姓名、英文名或 Email</label><input id="query" type="search">
+<label for="query">姓名、單位、分機或 Email</label><input id="query" type="search">
 <p id="status" role="status"></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="分機查詢結果"><table><thead><tr><th>姓名</th><th>部門</th><th>職稱</th><th>英文名</th><th>分機</th><th>Email</th></tr></thead><tbody></tbody></table></div></main>
 <script>
 const directory=[
- ["盧鳯昌","董事長","董事長兼任總經理","Jackie Lu","101","jackielu"],
- ["湯明澤","業務部","經理","Miguel Tang","142","migueltang"],
- ["蘇昵忻","總經理室","經理","Jennifer SU","331","jennifersu"],
- ["陳彥名","開發部","副理","Vincent Chen","367","vincentchen"],
- ["林彥駿","製造部","副理","Peter Lin","366","peterlin"],
- ["張嘉欣","管理部","課長","Amy Chang","137","amychang"],
- ["呂呈彬","製造部","協理","Benny Lu","364","bennyLu"],
- ["湯正福","總經理室","資深協理","Abel Tang","365","abeltang"],
- ["林玉琪","管理部","副理","Natasha Lin","133","natashalin"],
- ["廖益輝","品保部","經理","Jason Liao","312","jasonliao"],
- ["呂玉斐","財務部","協理","Bella Lu","144","bellalu"],
- ["孫瑋崎","品保部","材製副理","Micky Sun","506","mickysun"],
- ["洪偉華","製造部","生管課長","Weihua Hong","365","weihuahong"],
- ["洪偉凱","製造部","製造課課長","Weikai Hong","366","weikaihong"],
- ["黃丞崑","品保部","QC副課長","Cheng Kun Huang","313","chengkunhuang"],
- ["孫瑋妮","品保部","品檢員","Winnie Sun","261","winnisun"],
- ["劉任茗","業務部","副理","Stanley","146","stanleyliu"],
- ["鄭秉鈞","管理部","MIS/IT資深工程師","Glenn Cheng","134","glenncheng"],
- ["黃玥蓁","人資部","人資.出納人員","Amy Huang","141","amyhuang"],
- ["周憲燦","供應鏈","協理","Samuel Chou","132","samuelchou"],
- ["林秀娟","供應鏈","採購專員","Emma Lin","136","emmalin"],
- ["賴品菁","管理部","助理","Molly Lai","138","mollylai"],
- ["饒鈺渝","財務部","財務長","Ann Rau","145","annrau"],
- ["陳喬玉","會計課","專員","Joy Chen","143","joychen"],
- ["曾柔樺","倉管課","專員","Jouhuat Seng","135","zengtseng"],
- ["蕭旻昆","品保部","工程師","Bruceh Siao","211","brucehsiao"],
- ["陳宜賢","資訊部","網管課工程師","Yusant Chen","","yusantchen"]
+ ["盧鳯昌","總經理室／總部 - 5樓","董事長兼任總經理","Jackie Lu","1888","jackielu"],
+ ["廖益輝","品保部／總部 - 5樓","經理","Jason Liao","1550","jasonliao"],
+ ["1樓總機","管理部／總部 - 5樓","","","1121",""],
+ ["會議室","總經理室／總部 - 5樓","","","1999",""],
+ ["黃丞崑","品保部／總部 - 5樓","QC副課長","Cheng Kun Huang","1551","chengkunhuang"],
+ ["黃玥蓁","管理部／總部 - 5樓","人資.出納人員","Amy Huang","1520","amyhuang"],
+ ["503(1)","機敏室 (503)／總部 - 5樓","","","1510",""],
+ ["孫瑋妮","品保部／總部 - 5樓","品檢員","Winnie Sun","1552","winnisun"],
+ ["張嘉欣","管理部／總部 - 5樓","課長","Amy Chang","1521","amychang"],
+ ["503(2)","機敏室 (503)／總部 - 5樓","","","1511",""],
+ ["蕭旻崑","品保部／總部 - 5樓","工程師","Bruceh Siao","1553","brucehsiao"],
+ ["賴品菁","管理部／總部 - 5樓","助理","Molly Lai","1522","mollylai"],
+ ["503(3)","機敏室 (503)／總部 - 5樓","","","1512",""],
+ ["502-3(5)","品保部／總部 - 5樓","","","1555",""],
+ ["鄭秉鈞","資訊部／總部 - 5樓","MIS/IT資深工程師","Glenn Cheng","1523","glenncheng"],
+ ["503(4)","機敏室 (503)／總部 - 5樓","","","1513",""],
+ ["陳彥名","研發部／總部 - 5樓","副理","Vincent Chen","1570","vincentchen"],
+ ["陳宜賢","資訊部／總部 - 5樓","網管課工程師","Yusant Chen","1525","yusantchen"],
+ ["503(5)","機敏室 (503)／總部 - 5樓","","","1515",""],
+ ["陳建忠","研發部／總部 - 5樓","","","1571",""],
+ ["周憲燦","供應鏈部／總部 - 5樓","協理","Samuel Chou","1530","samuelchou"],
+ ["湯明澤","業務部／總部 - 5樓","經理","Miguel Tang","1880","migueltang"],
+ ["孫瑋崎","研發部／總部 - 5樓","材製副理","Micky Sun","1572","mickysun"],
+ ["林玉琪","供應鏈部／總部 - 5樓","副理","Natasha Lin","1531","natashalin"],
+ ["劉任茗","業務部／總部 - 5樓","副理","Stanley","1881","stanleyliu"],
+ ["502-2(4)","研發部／總部 - 5樓","","","1573",""],
+ ["林秀娟","供應鏈部／總部 - 5樓","採購專員","Emma Lin","1532","emmalin"],
+ ["蘇昵忻","總經理室／總部 - 5樓","經理","Jennifer SU","1882","jennifersu"],
+ ["饒鈺渝","財務室／總部 - 5樓","財務長","Ann Rau","1560","annrau"],
+ ["曾柔樺","供應鏈部／總部 - 5樓","專員","Jouhuat Seng","1533","zengtseng"],
+ ["501-3(4)","501-3／總部 - 5樓","","","1883",""],
+ ["呂玉斐","財務室／總部 - 5樓","協理","Bella Lu","1561","bellalu"],
+ ["501-2(5)","501-2／總部 - 5樓","","","1535",""],
+ ["501-3(5)","501-3／總部 - 5樓","","","1885",""],
+ ["陳喬玉","財務室／總部 - 5樓","專員","Joy Chen","1562","joychen"],
+ ["會議室(12人)","第一會議室／總部 - 5樓","","","1526",""],
+ ["稽核","財務室／總部 - 5樓","","","1565",""],
+ ["會議室(6人)","第二會議室／總部 - 5樓","","","1527",""],
+ ["湯正福","台中廠／台中廠 - 1.5樓","資深協理","Abel Tang","2190","abeltang"],
+ ["洪偉華","台中廠／台中廠 - 1.5樓","生管課長","Weihua Hong","2193","weihuahong"],
+ ["陳彥名","開發課／台中廠 - 1.5樓","副理","Vincent Chen","2197","vincentchen"],
+ ["呂呈彬","台中廠／台中廠 - 1.5樓","協理","Benny Lu","2191","bennyLu"],
+ ["洪偉凱","生管課／台中廠 - 1.5樓","製造課課長","Weikai Hong","2195","weikaihong"],
+ ["林彥駿","台中廠／台中廠 - 1.5樓","副理","Peter Lin","2192","peterlin"],
+ ["李婉菱","生管課／台中廠 - 1.5樓","","","2196",""],
+ ["1.5F會議室","第五會議室／台中廠 - 1.5樓","","","1122",""],
+ ["收貨區","台中廠 - 1樓","","","2101",""],
+ ["疊貼區-1","台中廠 - 1樓","","","2102",""],
+ ["疊貼區-2","台中廠 - 1樓","","","2103",""],
+ ["東胡壓機區","台中廠 - 1樓","","","2105",""],
+ ["品檢室","台中廠 - 3樓","","","1351",""],
+ ["包裝區","台中廠 - 3樓","","","2391",""],
+ ["包裝區(窗戶邊)","台中廠 - 3樓","","","2392",""]
 ];
 const query=document.getElementById('query');
 const statusLine=document.getElementById('status');
 const body=document.querySelector('tbody');
 function render(){
  const key=query.value.trim().toLowerCase();
- const matches=directory.filter(([name,,,english,,mail])=>[name,english,mail+'@windner.com'].some(value=>value.toLowerCase().includes(key)));
+ const matches=directory.filter(([name,department,,english,extension,mail])=>[name,department,english,extension,mail && mail+'@windner.com'].some(value=>value.toLowerCase().includes(key)));
  body.replaceChildren(...matches.map(([name,department,title,english,extension,mail])=>{
   const row=document.createElement('tr');
   for(const value of [name,department,title,english,extension||'未提供']) row.insertCell().textContent=value;
+  const emailCell=row.insertCell();
+  if(!mail){emailCell.textContent='未提供';return row}
   const email=mail+'@windner.com';
   const link=document.createElement('a');
   link.href='mailto:'+email;
   link.textContent=email;
-  row.insertCell().append(link);
+  emailCell.append(link);
   return row;
  }));
  statusLine.textContent=matches.length?'共 '+matches.length+' 筆':'查無符合資料';
